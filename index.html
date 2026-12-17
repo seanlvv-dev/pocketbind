@@ -1,0 +1,53 @@
+<!DOCTYPE html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Pocketbind · Print / pocket publishing</title>
+<style>:root{--base:#f2f1ea;--ink:#123c36;--accent:#a03f1f;--pale:color-mix(in srgb,var(--accent) 8%,white);--line:color-mix(in srgb,var(--ink) 16%,white)}
+*{box-sizing:border-box}body{margin:0;background:var(--base);color:var(--ink);font:16px/1.45 Arial, sans-serif}
+header,main,footer{width:min(1180px,95%);margin:auto}header{padding:24px 0 18px;display:flex;align-items:center;gap:18px;border-bottom:1px solid var(--line)}
+.logo{background:var(--ink);width:60px;height:60px;color:var(--base);border-radius:15px;display:grid;place-items:center;transform:rotate(-4deg);font-size:30px}
+h1,h2,h3,p{margin:0 0 10px}h1,h2,.big{font-family:Georgia,serif;letter-spacing:-.03em}h1{font-size:clamp(34px,4vw,50px);line-height:1;margin:4px 0}h2{font-size:27px}h3{font-size:17px}small,.muted{font-size:13px;color:#53616a}
+.tag,label,.k{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}.tag{color:var(--accent)}
+main{display:grid;grid-template-columns:minmax(0,32fr) minmax(0,68fr);gap:18px;padding:19px 0}
+aside,section,.box{border:1px solid var(--line);background:white;border-radius:17px;padding:20px;min-width:0;align-self:start}
+section{box-shadow:0 9px 25px #14223407}.box{border-radius:10px;background:var(--pale);padding:12px;margin:10px 0}.big{font-size:36px;line-height:1.14;display:block}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:9px}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+label{display:block;margin:10px 0 4px}button,textarea,select,input{font:inherit;color:inherit;border:1px solid var(--line);border-radius:8px;max-width:100%;padding:9px 11px;background:white}
+button{font-weight:700;font-size:14px;cursor:pointer;line-height:1.25;margin:3px 0}button:hover{background:var(--pale);border-color:var(--accent)}button.primary,button.on{background:var(--ink);color:white;border-color:var(--ink)}button:disabled{opacity:.45;cursor:default}
+textarea{width:100%;resize:vertical;font-size:15px}input,select{width:100%}input[type=range]{padding:0;accent-color:var(--accent)}input[type=checkbox]{width:auto}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}th,td{text-align:left;border-bottom:1px solid var(--line);padding:8px 5px;vertical-align:top}th{font-size:12px;text-transform:uppercase}td{font-size:15px}
+hr{border:0;border-top:1px solid var(--line);margin:16px 0}footer{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:13px;padding-bottom:22px}code,pre{white-space:pre-wrap;overflow-wrap:anywhere}
+mark{background:#ffebad;padding:1px 2px}.err{color:#9f3038;font-weight:bold}svg{display:block;width:100%}p{overflow-wrap:anywhere}
+@media(max-width:710px){main{grid-template-columns:1fr}header{padding:15px 0}.logo{display:none}section,aside{padding:14px}.big{font-size:30px}td{font-size:13px}th,td{padding:6px 3px}}
+@media print{body{background:white}aside,button,footer{display:none}main{display:block}section{border:0;box-shadow:none}}
+#sheet{margin:9px auto;border:1px solid var(--line);max-width:570px}#tabs button{padding:8px 10px}#status{font-size:14px}@page{size:A4 landscape;margin:0}@media print{section>*:not(#sheet),header{display:none}main,section,#sheet{padding:0;margin:0;max-width:none;width:297mm;border:0}#sheet{print-color-adjust:exact;-webkit-print-color-adjust:exact}}</style><header><div class="logo" aria-hidden="true">☷</div><div><div class="tag">Print / pocket publishing</div><h1>Pocketbind</h1>Turn eight short pages into a cut-and-fold booklet on one sheet. No account, no upload.</div></header>
+<main><aside><h2>Page editor</h2><div class="row" id="tabs"></div><label for="title">Heading · up to 20 characters</label><input maxlength="20" id="title"><label for="copy">Body · up to 300 characters</label><textarea id="copy" rows="4" maxlength="300"></textarea>
+<div class="row"><button id="back">← Previous</button><button id="next">Next →</button></div><hr><button id="save">Export draft</button> <button id="import">Open JSON</button><input type="file" accept="application/json" id="file" hidden>
+<label><input id="guides" type="checkbox" checked> Show folds and cut line</label><small>Dark dashed lines fold. Red solid line is the only slit. Print one-sided A4, landscape, no headers.</small></aside><section aria-live="polite"><div class="row"><button id="physical" class="on">Printer view</button><button id="linear">Reading order</button><button id="print" class="primary">Print / PDF</button><button id="svg">Export SVG</button></div><div id="sheet"></div><div id="status"></div>
+<details><summary>How do I fold it?</summary>Crease the sheet into a 4 × 2 grid. Unfold. Slit the middle horizontal crease between the quarter marks only. Fold lengthwise with the print outside. Press the short ends together so the slit opens into a diamond. Flatten the four wings, wrap the front cover around them and check pages 1–8.</details></section></main><footer><span>Pocketbind • Local-first prototype / v1.0</span><span id="notice">Nothing is sent to a server.</span></footer>
+<script>'use strict';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function download(name,data,type='text/plain'){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type}));a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),3000)}
+function note(s){$('notice').textContent=s}
+
+let pages=[['A small walk','A pocket field guide to the street outside. No map required.'],['Threshold','Stand at the entrance. Which surface catches the most light?'],['Overhead','Look up. Follow one branch to the edge of the sky.'],['Footsteps','Listen for the difference between stone and wood.'],['Postcards','Find one rectangle you could frame as a postcard.'],['Memory','Turn around. What has changed since you passed?'],['Homeward','Choose a detail you want to remember tomorrow.'],['Colophon','Eight observations. One sheet. Folded by hand.']],idx=0,physical=true;
+const ctx=document.createElement('canvas').getContext('2d');
+function lines(s,px,w){ctx.font=px+'px Arial, sans-serif';let out=[],part='';for(let word of s.split(/(\n|[ \t]+|(?=[\p{Script=Han}]))/u)){if(word==='\n'){out.push(part);part='';continue}if(ctx.measureText(part+word).width>w&&part){out.push(part.trimEnd());part=''}for(let ch of word){if(!part&&ch===' ')continue;if(ctx.measureText(part+ch).width>w){out.push(part);part=''}part+=ch}}out.push(part);return out}
+const order=mode=>mode?[5,4,3,2,6,7,8,1]:[1,2,3,4,5,6,7,8];
+function paint(){
+let bad=[],slots=order(physical);
+let svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1188 840" width="297mm" height="210mm" style="height:auto" role="img" aria-label="Eight page booklet"><rect width="1188" height="840" fill="#fffdf4"/>';
+slots.forEach((num,i)=>{let [h,b]=pages[num-1],headline=lines(h,28,248),body=lines(b,20,248);let err=headline.length>2||body.length>10;
+if(err)bad.push(num);svg+='<g transform="translate('+(i%4*297)+' '+(i>3?420:0)+') '+(physical&&i<4?'rotate(180 148.5 210)':'')+'"><rect x="12" y="12" width="273" height="396" fill="'+(err?'#ffe2d6':num===1?'#d2e6dc':'#fffdf4')+'"/><path d="M25 42H198" stroke="#1b493f" stroke-width="4"/><text x="266" y="49" font-size="21" text-anchor="end" fill="#a03f1f">0'+num+'</text>';
+let text=(ln,s,y,st)=>ln.map((r,j)=>'<text font-family="Arial, sans-serif" x="24" y="'+(y+j*st)+'" font-size="'+s+'" fill="#143832">'+esc(r)+'</text>').join('');
+svg+=text(headline.slice(0,2),28,91,32)+text(body.slice(0,10),20,163,24)+'</g>'});
+if($('guides').checked)svg+='<path d="M297 0V840M594 0V840M891 0V840M0 420H1188" stroke="#4a5049" stroke-width="1.5" stroke-dasharray="7 7"/>'+(physical?'<path d="M297 420H891" stroke="#ce4e2c" stroke-width="4"/>':'');
+$('sheet').innerHTML=svg+'</svg>';$('status').textContent=bad.length?'Shorten page '+bad.join(', ')+': the preview clips excess text.':physical?'Ready to print · the top row is intentionally upside down.':'Preview only · switch to printer view before export.';
+$('status').className='box '+(bad.length?'err':'');$('print').disabled=$('svg').disabled=!!bad.length||!physical;
+$('physical').className=physical?'on':'';$('linear').className=physical?'':'on'}
+function edit(n){idx=n;$('tabs').innerHTML=pages.map((p,i)=>'<button class="'+(n===i?'on':'')+'" data-page="'+i+'">'+(i+1)+'</button>').join('');
+document.querySelectorAll('[data-page]').forEach(b=>b.onclick=()=>edit(+b.dataset.page));$('title').value=pages[n][0];$('copy').value=pages[n][1];$('next').disabled=n===7;$('back').disabled=n===0;paint()}
+for(let k of ['title','copy'])$(k).oninput=()=>{pages[idx]=[$('title').value,$('copy').value];paint()};
+$('next').onclick=()=>edit(idx+1);$('back').onclick=()=>edit(idx-1);$('guides').onchange=paint;
+$('physical').onclick=()=>{physical=true;paint()};$('linear').onclick=()=>{physical=false;paint()};
+$('print').onclick=()=>window.print();$('save').onclick=()=>download('pocketbind.json',JSON.stringify(pages),'application/json');$('svg').onclick=()=>download('pocketbind.svg',$('sheet').innerHTML,'image/svg+xml');
+function valid(p){return Array.isArray(p)&&p.length===8&&p.every(row=>Array.isArray(row)&&row.length===2&&row.every((x,i)=>typeof x==='string'&&x.length<=(i?300:20)))}
+$('import').onclick=()=>$('file').click();$('file').onchange=async()=>{try{let f=$('file').files[0];if(!f||f.size>20000)throw Error();let v=JSON.parse(await f.text());if(!valid(v))throw Error();pages=v;edit(0);note('Opened eight pages.')}catch{note('Invalid Pocketbind draft; original retained.')}finally{$('file').value=''}};edit(0)
+</script></html>

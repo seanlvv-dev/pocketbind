@@ -1,0 +1,24 @@
+Local Chromium · automated · 17 Dec 2026 Asia/Shanghai
+4 logic assertions passed. Demo steps exercised; 390px width overflow check passed.
+
+PASS    new Set(order(true)).size===8
+
+PASS    order(true).join()==="5,4,3,2,6,7,8,1"
+
+PASS    valid(pages)&&!valid(pages.slice(1))
+
+PASS    lines("X".repeat(300),20,248).length>10
+
+Demo actions:
+1  : The print shop is closed. A reading group still needs a booklet from one sheet of paper.
+2  linear: The eight pages are editable in ordinary reading order. Print is disabled in this view.
+3  title=Window walk: Change the cover, then switch to the next observation.
+4  next: Separate headings and body text wrap within the physical page.
+5  copy=Look at a window. How many rectangles can you count?: A new question appears immediately on page two.
+6  physical: Printer view reverses the top row. This is the actual imposition, not a mirrored screenshot.
+7  guides: Switch off the folding guides for a clean proof.
+8  guides: Restore the guides: the only cut goes along the center, between the two quarter marks.
+9  save: Save an editable draft as JSON. All eight pages stay on this device.
+10  svg: Export the vector layout or print one-sided on landscape A4. Test a blank proof first.
+
+No organizer account, remote server or public repository was accessed in these tests.
